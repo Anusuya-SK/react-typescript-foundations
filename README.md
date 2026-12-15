@@ -1,75 +1,59 @@
-# React + TypeScript + Vite
+# react-typescript-foundations
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Building typed React components step by step: props, state, events, forms, effects, and a small Todo app.
 
-Currently, two official plugins are available:
+## Covered so far
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Project setup with Vite (`react-ts` template) and @types/react
+- Running the dev server and type-checking with `tsc -b`
+- Part 1 (Props): typed props, optional and default props, union props, callback props, children
 
-## React Compiler
+## Currently learning
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Part 2 (State, Refs and Events): `useState<T>`, `useRef`, `ChangeEvent`, `FormEvent`, `MouseEvent`, handler props
 
-## Expanding the ESLint configuration
+## Up next
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- Part 3 (Lists, Forms and Conditionals): lists and `key`, controlled forms with typed state, conditional rendering
+- Part 4 (Effects and Fetch): `useEffect` with `fetch`, loading/error/data states, cleanup with `AbortController`, a generic `useFetch<T>` hook
+- Part 5 (Mini Project): a typed Todo app, built in small steps with one commit each
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Key points (quick revision)
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### Setup
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- **Vite `react-ts` template**: `npm create vite@latest <name> -- --template react-ts`, then `npm install` and `npm run dev`.
+- **`npm run dev` vs `npx tsc -b`**: the dev server runs your code without type-checking, `npx tsc -b` reports the type errors. `npm run build` runs `tsc -b` first.
+- **Unused components are errors**: the template turns on `noUnusedLocals`, so a component you define but never use gives `TS6133`.
+- **One dev server per project**: if Vite says "Found another Vite dev process", the first one is still running. Stop it with `Ctrl+C` in its terminal, or open the address it already printed.
+
+### Part 1: Props
+
+- **Typing props**: describe the props object with an `interface`, then write `({ name }: GreetingProps)`. Not `({ name: GreetingProps })`, which renames the variable.
+- **Plain React vs TypeScript**: remove the types (`: GreetingProps`, `interface ...`) and what is left is the React code.
+- **Optional vs default**: `greeting?: string` may be left out, and `greeting = "Welcome"` gives it a default. `null` is still an error.
+- **Union props**: `variant?: "primary" | "secondary"` only accepts those exact strings.
+- **Callback props**: `onClick: () => void`, `onSelect: (id: number) => void`. The parent's function must accept the same parameter type.
+- **`children`**: type it as `ReactNode`, because it covers text, numbers, JSX, arrays, null and undef or use `PropsWithChildren<{ ... }>` (which makes it optional).
+
+## Project layout
 
 ```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+src/
+  main.tsx
+  App.tsx
+  workbook/01-props/            <- Part 1
+  workbook/02-state-events/     <- Part 2
+  workbook/03-lists-forms/      <- Part 3
+  workbook/04-effects-fetch/    <- Part 4
+  workbook/05-todo-app/         <- Part 5, the mini project
 ```
+
+## Run
+
+```bash
+npm run dev
+npx tsc -b
+```
+
+`npm run dev` starts the app, usually at `http://localhost:5173`, and `npx tsc -b` type-checks the project.
