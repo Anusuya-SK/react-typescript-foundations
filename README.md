@@ -26,6 +26,7 @@ Building typed React components step by step: props, state, events, forms, effec
 - **`npm run dev` vs `npx tsc -b`**: the dev server runs your code without type-checking, `npx tsc -b` reports the type errors. `npm run build` runs `tsc -b` first.
 - **Unused components are errors**: the template turns on `noUnusedLocals`, so a component you define but never use gives `TS6133`.
 - **One dev server per project**: if Vite says "Found another Vite dev process", the first one is still running. Stop it with `Ctrl+C` in its terminal, or open the address it already printed.
+- **One page for all chapters**: `src/workbook/chapters.ts` lists every chapter, and `App.tsx` shows one tab each. `(typeof CHAPTERS)[number]["id"]` builds the id union, `as const satisfies readonly Chapter[]` checks each entry's shape, and a saved tab is validated with a type guard.
 
 ### Part 1: Props
 

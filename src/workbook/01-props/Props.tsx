@@ -162,16 +162,16 @@ const Props = () => (
   <div>
     <h2>Part 1: Typing props</h2>
 
-    <Card title="2. Required prop">
+    <Card title="1. Required prop">
       <Greeting name="Anu" />
     </Card>
 
-    <Card title="3. Optional prop and default">
+    <Card title="2. Optional prop and default">
       <Welcome name="Anu" />
       <Welcome name="Ravi" greeting="Hi" />
     </Card>
 
-    <Card title="4. Union prop and callback">
+    <Card title="3. Union prop and callback">
       <Button label="Save" onClick={() => console.log("Save clicked")} />{" "}
       <Button
         label="Cancel"
@@ -180,17 +180,17 @@ const Props = () => (
       />
     </Card>
 
-    <Card title="5. Object and array props">
+    <Card title="4. Object and array props">
       <ProductCard product={pen} />
       <ProductCard product={apple} />
     </Card>
 
-    <Card title="6. Callback with a parameter">
+    <Card title="5. Callback with a parameter">
       <ProductRow product={pen} onSelect={handleSelect} />
       <ProductRow product={apple} onSelect={handleSelect} />
     </Card>
 
-    <Card title="7. children">
+    <Card title="6. children">
       Plain text is a valid child.
       <Panel title="Panel">uses PropsWithChildren</Panel>
     </Card>
