@@ -7,14 +7,14 @@ Building typed React components step by step: props, state, events, forms, effec
 - Project setup with Vite (`react-ts` template) and @types/react
 - Running the dev server and type-checking with `tsc -b`
 - Part 1 (Props): typed props, optional and default props, union props, callback props, children
+- Part 2 (State, Refs and Events): `useState<T>`, `useRef`, `ChangeEvent`, `FormEvent`, `MouseEvent`, handler props
 
 ## Currently learning
 
-- Part 2 (State, Refs and Events): `useState<T>`, `useRef`, `ChangeEvent`, `FormEvent`, `MouseEvent`, handler props
+- Part 3 (Lists, Forms and Conditionals): lists and `key`, controlled forms with typed state, conditional rendering
 
 ## Up next
 
-- Part 3 (Lists, Forms and Conditionals): lists and `key`, controlled forms with typed state, conditional rendering
 - Part 4 (Effects and Fetch): `useEffect` with `fetch`, loading/error/data states, cleanup with `AbortController`, a generic `useFetch<T>` hook
 - Part 5 (Mini Project): a typed Todo app, built in small steps with one commit each
 
@@ -36,6 +36,15 @@ Building typed React components step by step: props, state, events, forms, effec
 - **Union props**: `variant?: "primary" | "secondary"` only accepts those exact strings.
 - **Callback props**: `onClick: () => void`, `onSelect: (id: number) => void`. The parent's function must accept the same parameter type.
 - **`children`**: type it as `ReactNode`, because it covers text, numbers, JSX, arrays, null and undef or use `PropsWithChildren<{ ... }>` (which makes it optional).
+
+### Part 2: State, Refs and Events
+
+- **`useState` inference**: `useState(0)` is a `number` and `useState("")` is a `string`, so you write nothing extra.
+- **`useState<T>`**: say the type when the first value is too narrow: `useState<string | null>(null)`, `useState<Todo[]>([])`, `useState<Status>("idle")`.
+- **Event types**: `ChangeEvent<HTMLInputElement>` (`e.target.value`), `SubmitEvent<HTMLFormElement>` (`e.preventDefault()`), `MouseEvent<HTMLButtonElement>`. An inline handler infers its event type.
+- **`useRef`**: `useRef<HTMLInputElement>(null)` has `current: HTMLInputElement | null`, so use `inputRef.current?.focus()`. `useRef(0)` is a value that does not re-render.
+- **Setter as a callback prop**: a state setter fits `(text: string) => void`, so `onSearch={setLastSearch}` works.
+- **Object state**: `(p) => ({ ...p, ...changes })` with `changes: Partial<Profile>` updates some fields.
 
 ## Project layout
 
