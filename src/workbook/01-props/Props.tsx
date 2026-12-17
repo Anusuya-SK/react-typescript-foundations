@@ -204,26 +204,27 @@ export default Props;
 // Uncomment ONE line at a time, read the message in VS Code or in
 // `npx tsc -b`, paste it after error:, then comment the line out again.
 // ============================================================
-// const bad1 = <Greeting />;                                     // error:
-// const bad2 = <Greeting name={42} />;                           // error:
-// const bad3 = <Button label="Save" variant="danger" onClick={() => {}} />;   // error:
-// const bad4 = <Greeting name="Anu" age={25} />;                 // error:
-// const bad5 = <ProductRow product={pen} onSelect={(id: string) => console.log(id)} />;   // error:
-// const bad6 = <Card title="No children" />;                     // error:
-// const NoTypes = ({ name }) => <p>{name}</p>;                   // bad7, error:
-// const bad8 = <Welcome name="Anu" greeting={null} />;           // error:
+// const bad1 = <Greeting />;                                     // error: Property 'name' is missing in type '{}' but required in type 'GreetingProps'. (TS2741)
+// const bad2 = <Greeting name={42} />;                           // error: Type 'number' is not assignable to type 'string'. (TS2322)
+// const bad3 = <Button label="Save" variant="danger" onClick={() => {}} />;   // error: Type '"danger"' is not assignable to type 'Variant | undefined'. (TS2322)
+// const bad4 = <Greeting name="Anu" age={25} />;                 // error: Property 'age' does not exist on type 'IntrinsicAttributes & GreetingProps'. (TS2322)
+// const bad5 = <ProductRow product={pen} onSelect={(id: string) => console.log(id)} />;   // error: Type '(id: string) => void' is not assignable to type '(id: number) => void'. (TS2322)
+// const bad6 = <Card title="No children" />;                     // error: Property 'children' is missing in type '{ title: string; }' but required in type 'CardProps'. (TS2741)
+// const NoTypes = ({ name }) => <p>{name}</p>;                   // bad7, error: Binding element 'name' implicitly has an 'any' type. (TS7031)
+// const bad8 = <Welcome name="Anu" greeting={null} />;           // error: Type 'null' is not assignable to type 'string | undefined'. (TS2322)
+
 // ============================================================
 // 10. What you should see
 // In the browser (npm run dev), top to bottom:
 //   Part 1: typing props
-//   2. Required prop            -> Hello, Anu
-//   3. Optional prop and default -> Welcome, Anu / Hi, Ravi
-//   4. Union prop and callback  -> two buttons: "Save (primary)" in bold,
+//   1. Required prop            -> Hello, Anu
+//   2. Optional prop and default -> Welcome, Anu / Hi, Ravi
+//   3. Union prop and callback  -> two buttons: "Save (primary)" in bold,
 //                                  "Cancel (secondary)" in normal weight
-//   5. Object and array props   -> Pen: 5 [tools, office] In stock
+//   4. Object and array props   -> Pen: 5 [tools, office] In stock
 //                                  Apple: 3 [food] Out of stock
-//   6. Callback with a parameter -> Pen [Select]   Apple [Select]
-//   7. children                 -> Plain text is a valid child.
+//   5. Callback with a parameter -> Pen [Select]   Apple [Select]
+//   6. children                 -> Plain text is a valid child.
 //                                  Panel: uses PropsWithChildren
 //
 // In the browser console (F12), after clicking the buttons in order:
