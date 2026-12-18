@@ -8,14 +8,14 @@ Building typed React components step by step: props, state, events, forms, effec
 - Running the dev server and type-checking with `tsc -b`
 - Part 1 (Props): typed props, optional and default props, union props, callback props, children
 - Part 2 (State, Refs and Events): `useState<T>`, `useRef`, `ChangeEvent`, `FormEvent`, `MouseEvent`, handler props
+- Part 3 (Lists, Forms and Conditionals): lists and `key`, controlled forms with typed state, conditional rendering
 
 ## Currently learning
 
-- Part 3 (Lists, Forms and Conditionals): lists and `key`, controlled forms with typed state, conditional rendering
+- Part 4 (Effects and Fetch): `useEffect` with `fetch`, loading/error/data states, cleanup with `AbortController`, a generic `useFetch<T>` hook
 
 ## Up next
 
-- Part 4 (Effects and Fetch): `useEffect` with `fetch`, loading/error/data states, cleanup with `AbortController`, a generic `useFetch<T>` hook
 - Part 5 (Mini Project): a typed Todo app, built in small steps with one commit each
 
 ## Key points (quick revision)
@@ -42,9 +42,23 @@ Building typed React components step by step: props, state, events, forms, effec
 - **`useState` inference**: `useState(0)` is a `number` and `useState("")` is a `string`, so you write nothing extra.
 - **`useState<T>`**: say the type when the first value is too narrow: `useState<string | null>(null)`, `useState<Todo[]>([])`, `useState<Status>("idle")`.
 - **Event types**: `ChangeEvent<HTMLInputElement>` (`e.target.value`), `SubmitEvent<HTMLFormElement>` (`e.preventDefault()`), `MouseEvent<HTMLButtonElement>`. An inline handler infers its event type.
+- `onChange` on an input gives a `ChangeEvent`, and the generic names the element so `e.target.value` is a string. - `SubmitEvent` is for forms, `MouseEvent` for clicks and `KeyboardEvent` for key presses.
 - **`useRef`**: `useRef<HTMLInputElement>(null)` has `current: HTMLInputElement | null`, so use `inputRef.current?.focus()`. `useRef(0)` is a value that does not re-render.
 - **Setter as a callback prop**: a state setter fits `(text: string) => void`, so `onSearch={setLastSearch}` works.
 - **Object state**: `(p) => ({ ...p, ...changes })` with `changes: Partial<Profile>` updates some fields.
+
+### Part 3: Lists, Forms and Conditional rendering
+
+- **List with keys**: `items.map((i) => <Row key={i.id} item={i} />)`. The key must be a stable `string | number`, such as an id. Don't use the array index if rows can be added, removed or reordered.
+- **Typed list data**: `interface Fruit { id: number; name: string; inStock: boolean }`, then `useState(INITIAL_FRUITS)` infers `Fruit[]`. A row component takes the item plus callbacks: `onToggle: (id: number) => void`.
+- **Update list state without mutating**: `prev.map((f) => (f.id === id ? { ...f, inStock: !f.inStock } : f))` to change one item, `prev.filter((f) => f.id !== id)` to remove, `[...prev, newItem]` to add. Always make a new array.
+- **Conditional rendering**: ternary for "this or that" (`list.length === 0 ? <Empty /> : <List />`), `&&` for "show or nothing". Keep the left side of `&&` a real boolean, because `{count && <p />}` prints `0`.
+- **Controlled input**: `value={state}` plus `onChange={(e) => setState(e.target.value)}`. An inline handler gets its event type for free, and a named function needs `ChangeEvent<HTMLInputElement>`.
+- **Form state as one object**: `useState<SignupValues>(EMPTY)`. A generic helper `updateField<K extends keyof T>(values, key: K, value: T[K])` makes each value match the type of its field.
+- **Select with a union**: `e.target.value` is a plain `string`. Use a type guard `isRole(v): v is Role` before setting a `Role` state.
+- **Checkbox**: use `e.target.checked` (boolean), not `.value`.
+- **Errors map**: `Partial<Record<keyof T, string>>` is an object with an optional message for each field of `T`. It stays in sync when fields are added.
+- **Form submit**: `SubmitEvent<HTMLFormElement>` with `e.preventDefault()`. Validate first, and reset the form only when there are no errors.
 
 ## Project layout
 
