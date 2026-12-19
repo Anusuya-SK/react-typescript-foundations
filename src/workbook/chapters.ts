@@ -8,6 +8,7 @@ import type { ComponentType } from "react";
 import Props from "./01-props/Props.tsx";
 import StateEvents from "./02-state-events/StateEvents.tsx";
 import ListForms from "./03-lists-forms/ListsForms.tsx";
+import EffectsFetch from "./04-effects-fetch/EffectsFetch.tsx";
 
 // The shape every entry must have.
 export interface Chapter {
@@ -25,6 +26,11 @@ export const CHAPTERS = [
     id: "lists-forms",
     title: "3: Lists, forms and conditional rendering",
     Component: ListForms,
+  },
+  {
+    id: "effects-fetch",
+    title: "Part 4: Effects and fetch",
+    Component: EffectsFetch,
   },
 ] as const satisfies readonly Chapter[];
 
