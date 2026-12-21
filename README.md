@@ -9,12 +9,9 @@ Building typed React components step by step: props, state, events, forms, effec
 - Part 1 (Props): typed props, optional and default props, union props, callback props, children
 - Part 2 (State, Refs and Events): `useState<T>`, `useRef`, `ChangeEvent`, `FormEvent`, `MouseEvent`, handler props
 - Part 3 (Lists, Forms and Conditionals): lists and `key`, controlled forms with typed state, conditional rendering
-
-## Currently learning
-
 - Part 4 (Effects and Fetch): `useEffect` with `fetch`, loading/error/data states, cleanup with `AbortController`, a generic `useFetch<T>` hook
 
-## Up next
+## Currently learning
 
 - Part 5 (Mini Project): a typed Todo app, built in small steps with one commit each
 
@@ -59,6 +56,22 @@ Building typed React components step by step: props, state, events, forms, effec
 - **Checkbox**: use `e.target.checked` (boolean), not `.value`.
 - **Errors map**: `Partial<Record<keyof T, string>>` is an object with an optional message for each field of `T`. It stays in sync when fields are added.
 - **Form submit**: `SubmitEvent<HTMLFormElement>` with `e.preventDefault()`. Validate first, and reset the form only when there are no errors.
+
+### Part 4: Effects and fetch
+
+- **`useEffect`**: runs code after the component is drawn, for things outside React such as timers, subscriptions and network requests. The effect function can't be `async`, so write an async function inside it and call it.
+- **Dependency list**: `[]` runs once after the first draw, `[id]` runs again whenever `id` changes, and no list runs after every draw. List everything the effect uses.
+- **Cleanup**: return a function from the effect to undo it (`clearInterval`, `controller.abort()`). It runs when the dependency changes and when the component goes away.
+- **StrictMode in development**: effects run twice on purpose (start, stop, start) to catch a missing cleanup. It doesn't happen in a production build.
+- **Browser timers**: use `window.setInterval` / `window.clearInterval`, which return a `number`.
+- **Fetch state as a discriminated union**: `{ status: "loading" } | { status: "error"; message: string } | { status: "success"; data: T }`. Checking `status` tells TypeScript which fields exist, so `state.data` is only available in the success case.
+- **`res.ok`**: `fetch` doesn't throw on a 404 or 500. Check `res.ok` and throw yourself.
+- **`res.json()`**: returns `any`. `as T` is a promise from you, not a runtime check.
+- **`catch (err)`**: `err` is `unknown`. Check `err instanceof Error` before using `err.message`.
+- **`AbortController`**: pass `signal` to `fetch` and call `controller.abort()` in the cleanup, so a slow old request can't overwrite a newer one. Ignore the error when `controller.signal.aborted` is true.
+- **Generic hook**: `function useFetch<T>(url: string): FetchState<T>`, called as `useFetch<User[]>(url)`. The caller says what `T` is.
+- **Generic arrow function in `.tsx`**: put `<T>` before the parentheses, as in `const useFetch = <T,>(url: string): FetchState<T> => {}`. The trailing comma (or `<T extends unknown>`) stops `.tsx` from reading it as a JSX tag. With `function useFetch<T>(...)` no trick is needed.
+- **Refetch on change**: putting `url` in the dependency list makes the effect run again when the id changes. Storing which `url` a result belongs to avoids showing old data while the new request loads.
 
 ## Project layout
 

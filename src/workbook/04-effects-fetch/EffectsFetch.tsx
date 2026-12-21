@@ -94,7 +94,8 @@ interface Settled<T> {
   url: string;
   result: Loaded<T>;
 }
-
+// const useFetch = <T>(url: string): FetchState<T> wont work in jsx.
+// `<T extends unknown>`) stops `.tsx` from reading it as a JSX tag. So used as function
 function useFetch<T>(url: string): FetchState<T> {
   const [settled, setSettled] = useState<Settled<T> | null>(null);
 
