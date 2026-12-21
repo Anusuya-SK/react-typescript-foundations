@@ -1,6 +1,6 @@
 // Part 5: Typed Todo app
 // Built in steps, one commit each:
-//   Step 1: types and a static list         <- you are here
+//   Step 1: types and a static list
 //   Step 2: add a todo
 //   Step 3: toggle and delete
 //   Step 4: filter (all / active / done) and counts
@@ -9,6 +9,7 @@
 
 import { useState } from "react";
 import TodoItem from "./TodoItem.tsx";
+import TodoForm from "./TodoForm.tsx";
 import type { Todo } from "./types";
 
 // =====================================================================
@@ -24,12 +25,22 @@ const INITIAL_TODOS: Todo[] = [
 // 2. The page
 // =====================================================================
 function TodoApp() {
-  // Inferred as Todo[]. We only read the value for now: the setter comes in step 2.
-  const [todos] = useState(INITIAL_TODOS);
+  // Inferred as Todo[]. The list lives here, in the parent.
+  const [todos, setTodos] = useState(INITIAL_TODOS);
+
+  // Make a NEW array: the old items plus the new one. Never push into state.
+  // The next id is computed from the latest list.
+  const addTodo = (title: string) => {
+    setTodos((prev) => {
+      const nextId = Math.max(0, ...prev.map((t) => t.id)) + 1;
+      return [...prev, { id: nextId, title, done: false }];
+    });
+  };
 
   return (
     <div>
       <h2>Part 5: Todo app</h2>
+      <TodoForm onAdd={addTodo} />
       {todos.length === 0 ? (
         <p>Nothing todo</p>
       ) : (
@@ -46,20 +57,13 @@ function TodoApp() {
 export default TodoApp;
 
 // =====================================================================
-// 3. Break it on purpose
+// 3. Expected output
 // =====================================================================
-// Uncomment ONE line at a time and read the error. Comment it again after.
-//
-// const bad1: Todo = { id: 1, title: "x" };  // error: Property 'done' is missing in type '{ id: number; title: string; }' but required in type 'Todo'. (TS2741)
-// const bad2: Todo = { id: "1", title: "x", done: false };  // error: Type 'string' is not assignable to type 'number'. (TS2322)
-// const bad3 = <TodoItem />;  // error: Property 'todo' is missing in type '{}' but required in type 'TodoItemProps'. (TS2741)
-// const bad4 = <TodoItem todo={INITIAL_TODOS[0]} extra={1} />;  // error: Property 'extra' does not exist on type 'IntrinsicAttributes & TodoItemProps'. (TS2322)
-// import { Todo as TodoAgain } from "./types.ts";  // error: 'Todo' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled. (TS1484)
-
-// =====================================================================
-// 4. Expected output
-// =====================================================================
-// Part 5: Todo app
+//   [What needs doing?] [Add]
 //   [x] Learn props
 //   [x] Learn state
 //   [ ] Build a todo app
+// Type "Buy milk" and press Add or Enter: a new row appears at the bottom,
+// the box clears and the cursor goes back into it.
+// Empty or spaces-only titles are ignored. "  Hi  " is saved as "Hi".
+// A refresh brings back the 3 starting todos.
