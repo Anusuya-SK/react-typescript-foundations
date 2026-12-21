@@ -13,7 +13,7 @@ Building typed React components step by step: props, state, events, forms, effec
 
 ## Currently learning
 
-- Part 5 (Mini Project): a typed Todo app, built in small steps with one commit each
+- Part 5: Mini project, typed Todo app (step 1 of 6 done: types and a static list)
 
 ## Key points (quick revision)
 
@@ -73,6 +73,15 @@ Building typed React components step by step: props, state, events, forms, effec
 - **Generic arrow function in `.tsx`**: put `<T>` before the parentheses, as in `const useFetch = <T,>(url: string): FetchState<T> => {}`. The trailing comma (or `<T extends unknown>`) stops `.tsx` from reading it as a JSX tag. With `function useFetch<T>(...)` no trick is needed.
 - **Refetch on change**: putting `url` in the dependency list makes the effect run again when the id changes. Storing which `url` a result belongs to avoids showing old data while the new request loads.
 
+### Part 5: Mini project, typed Todo app
+
+- **One shared type**: define `interface Todo { id: number; title: string; done: boolean }` once in `types.ts`, and import it everywhere. Change it in one place and every file is checked again.
+- **Type-only imports**: `import type { Todo } from "./types.ts"`. The template has `verbatimModuleSyntax` on, so a plain `import { Todo }` is an error (TS1484).
+- **Row component props**: `TodoItem({ todo }: TodoItemProps)` takes one `Todo`. Later steps add callbacks for toggle and delete.
+- **Typed starting data**: `const INITIAL_TODOS: Todo[] = [...]`, then `useState(INITIAL_TODOS)` infers `Todo[]`. A missing or wrong field is an error right in the data.
+- **Empty state**: `todos.length === 0 ? <p>Nothing to do</p> : <ul>...</ul>`.
+- **Props need their own type**: write `TodoItem({ todo }: TodoItemProps)` not `({ todo }: Todo)`. `Todo` only has `id`, `title` and `done`, so TypeScript reports `Property 'todo' does not exist on type 'Todo'`.
+
 ## Project layout
 
 ```
@@ -83,7 +92,7 @@ src/
   workbook/02-state-events/     <- Part 2
   workbook/03-lists-forms/      <- Part 3
   workbook/04-effects-fetch/    <- Part 4
-  workbook/05-todo-app/         <- Part 5, the mini project
+  workbook/05-todo-app/         <- Part 5 (mini project)
 ```
 
 ## Run
