@@ -9,6 +9,7 @@ import Props from "./01-props/Props.tsx";
 import StateEvents from "./02-state-events/StateEvents.tsx";
 import ListForms from "./03-lists-forms/ListsForms.tsx";
 import EffectsFetch from "./04-effects-fetch/EffectsFetch.tsx";
+import TodoApp from "./05-todo-app/ TodoApp.tsx";
 
 // The shape every entry must have.
 export interface Chapter {
@@ -32,6 +33,7 @@ export const CHAPTERS = [
     title: "Part 4: Effects and fetch",
     Component: EffectsFetch,
   },
+  { id: "todo-app", title: "5. Todo app", Component: TodoApp },
 ] as const satisfies readonly Chapter[];
 
 // "props" | "state-events", built from the list above (Part 5 of the
