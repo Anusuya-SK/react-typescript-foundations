@@ -37,6 +37,18 @@ function TodoApp() {
     });
   };
 
+  // Change ONE todo: map keeps the others and copies the matching one
+  const toggleTodo = (id: number) => {
+    setTodos((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
+    );
+  };
+
+  // Remove ONE todo: filter keeps everything except that id
+  const deleteTodo = (id: number) => {
+    setTodos((prev) => prev.filter((t) => t.id !== id));
+  };
+
   return (
     <div>
       <h2>Part 5: Todo app</h2>
@@ -44,9 +56,14 @@ function TodoApp() {
       {todos.length === 0 ? (
         <p>Nothing todo</p>
       ) : (
-        <ul>
+        <ul style={{ listStyle: "none" }}>
           {todos.map((todo) => (
-            <TodoItem key={todo.id} todo={todo} />
+            <TodoItem
+              key={todo.id}
+              todo={todo}
+              onToggle={toggleTodo}
+              onDelete={deleteTodo}
+            />
           ))}
         </ul>
       )}
@@ -59,11 +76,15 @@ export default TodoApp;
 // =====================================================================
 // 3. Expected output
 // =====================================================================
+// Part 5: Todo app
 //   [What needs doing?] [Add]
-//   [x] Learn props
-//   [x] Learn state
-//   [ ] Build a todo app
+//   (ticked)   ~~Learn props~~         [Delete]
+//   (ticked)   ~~Learn state~~         [Delete]
+//   (unticked) Build a todo app        [Delete]
+// (~~ means the title is crossed out. Each row starts with a checkbox.)
+// Tick a checkbox: the title is crossed out. Untick: back to normal.
+// Delete removes only that row. Delete all of them and you see "Nothing to do".
 // Type "Buy milk" and press Add or Enter: a new row appears at the bottom,
 // the box clears and the cursor goes back into it.
 // Empty or spaces-only titles are ignored. "  Hi  " is saved as "Hi".
-// A refresh brings back the 3 starting todos.
+// A refresh brings back the 3 starting todos, ticks and deletes are lost
