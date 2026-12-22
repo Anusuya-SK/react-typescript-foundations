@@ -13,7 +13,7 @@ Building typed React components step by step: props, state, events, forms, effec
 
 ## Currently learning
 
-- Part 5: Mini project, typed Todo app (step 2 of 6 done: add a todo)
+- Part 5: Mini project, typed Todo app (step 3 of 6 done: toggle and delete)
 
 ## Key points (quick revision)
 
@@ -80,6 +80,7 @@ Building typed React components step by step: props, state, events, forms, effec
 - **Row component props**: `TodoItem({ todo }: TodoItemProps)` takes one `Todo`. Later steps add callbacks for toggle and delete.
 - **Typed starting data**: `const INITIAL_TODOS: Todo[] = [...]`, then `useState(INITIAL_TODOS)` infers `Todo[]`. A missing or wrong field is an error right in the data.
 - **Empty state**: `todos.length === 0 ? <p>Nothing to do</p> : <ul>...</ul>`.
+
 - **Props need their own type**: write `TodoItem({ todo }: TodoItemProps)` not `({ todo }: Todo)`. `Todo` only has `id`, `title` and `done`, so TypeScript reports `Property 'todo' does not exist on type 'Todo'`.
 - **Callback prop**: `TodoForm` takes `onAdd: (title: string) => void`. The form doesn't know about the list. It only reports the new title to its parent.
 - **Who owns which state**: the text being typed lives in `TodoForm`, and the list lives in `TodoApp`. State sits in the lowest component that needs it.
@@ -87,6 +88,14 @@ Building typed React components step by step: props, state, events, forms, effec
 - **Unique id**: `Math.max(0, ...prev.map((t) => t.id)) + 1`, calculated from the latest list inside the updater.
 - **Clean input**: `title.trim()`, and ignore the submit if the result is empty.
 - **Form submit**: `SubmitEvent<HTMLFormElement>` with `e.preventDefault()`, so both the Add button and the Enter key work. After adding, `inputRef.current?.focus()` returns the cursor to the box.
+- **Callbacks with an id**: `TodoItemProps` gets `onToggle: (id: number) => void` and `onDelete: (id: number) => void`. The row only reports which todo was clicked. The parent owns the list and changes it.
+
+- **Toggle one item**: `setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)))`. `map` keeps the other items and copies only the matching one with the new `done` value.
+- **Delete one item**: `setTodos((prev) => prev.filter((t) => t.id !== id))` returns a new list without that id.
+- **`readonly` property**: `readonly id: number` stops `t.id = 5` with `Cannot assign to 'id' because it is a read-only property`. Copying with `{ ...t, done: !t.done }` is still allowed. `readonly` is checked only by TypeScript, not at runtime.
+- **Checkbox**: `<input type="checkbox" checked={todo.done} onChange={() => onToggle(todo.id)} />`. The `checked` prop needs a boolean, so `checked="yes"` is an error.
+- **Done style**: `style={{ textDecoration: todo.done ? "line-through" : "none" }}`. The style comes from the data, not from changing the DOM.
+- **Accessible button**: `aria-label={`Delete ${todo.title}`}` gives each Delete button its own name.
 
 ## Project layout
 
