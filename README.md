@@ -13,7 +13,7 @@ Building typed React components step by step: props, state, events, forms, effec
 
 ## Currently learning
 
-- Part 5: Mini project, typed Todo app (step 1 of 6 done: types and a static list)
+- Part 5: Mini project, typed Todo app (step 2 of 6 done: add a todo)
 
 ## Key points (quick revision)
 
@@ -81,6 +81,12 @@ Building typed React components step by step: props, state, events, forms, effec
 - **Typed starting data**: `const INITIAL_TODOS: Todo[] = [...]`, then `useState(INITIAL_TODOS)` infers `Todo[]`. A missing or wrong field is an error right in the data.
 - **Empty state**: `todos.length === 0 ? <p>Nothing to do</p> : <ul>...</ul>`.
 - **Props need their own type**: write `TodoItem({ todo }: TodoItemProps)` not `({ todo }: Todo)`. `Todo` only has `id`, `title` and `done`, so TypeScript reports `Property 'todo' does not exist on type 'Todo'`.
+- **Callback prop**: `TodoForm` takes `onAdd: (title: string) => void`. The form doesn't know about the list. It only reports the new title to its parent.
+- **Who owns which state**: the text being typed lives in `TodoForm`, and the list lives in `TodoApp`. State sits in the lowest component that needs it.
+- **Add without mutating**: `setTodos((prev) => [...prev, { id: nextId, title, done: false }])` builds a new array. Never `push` into state.
+- **Unique id**: `Math.max(0, ...prev.map((t) => t.id)) + 1`, calculated from the latest list inside the updater.
+- **Clean input**: `title.trim()`, and ignore the submit if the result is empty.
+- **Form submit**: `SubmitEvent<HTMLFormElement>` with `e.preventDefault()`, so both the Add button and the Enter key work. After adding, `inputRef.current?.focus()` returns the cursor to the box.
 
 ## Project layout
 
