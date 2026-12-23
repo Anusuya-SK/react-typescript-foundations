@@ -17,6 +17,13 @@ Building typed React components step by step: props, state, events, forms, effec
 
 ## Key points (quick revision)
 
+- **`type` vs `interface`**: use `interface` for object shapes (`Todo`, props) and `type` for unions, aliases and computed types (`type Filter = "all" | "active" | "done"`). An `interface` can't describe a union.
+
+- **Alias**: a new name for an existing type, such as `type UserId = number`. It's still a `number`, and the name tells the reader what it's for.
+- **Computed type**: a type made from another type, so you don't write it by hand, such as `Partial<Todo>` or `Partial<Record<keyof SignupValues, string>>`. When the original type changes, it changes with it.
+- **Tuple**: an array with a fixed length and a type for each position, such as `type Point = [number, number]`. `useState` returns a tuple, `[value, setter]`.
+- **When `type` is needed**: aliases, computed types, tuples and choices of values all use `type`. An `interface` can't describe them.
+
 ### Setup
 
 - **Vite `react-ts` template**: `npm create vite@latest <name> -- --template react-ts`, then `npm install` and `npm run dev`.
@@ -96,6 +103,15 @@ Building typed React components step by step: props, state, events, forms, effec
 - **Checkbox**: `<input type="checkbox" checked={todo.done} onChange={() => onToggle(todo.id)} />`. The `checked` prop needs a boolean, so `checked="yes"` is an error.
 - **Done style**: `style={{ textDecoration: todo.done ? "line-through" : "none" }}`. The style comes from the data, not from changing the DOM.
 - **Accessible button**: `aria-label={`Delete ${todo.title}`}` gives each Delete button its own name.
+
+- **Value vs label**: keep the code value (`"active"`) separate from the display text (`"Active"`) in a `Record<Filter, string>`. Rewording a button(instead of `Active` reword `Still todo`) never touches the logic, and a new filter without a label is a TypeScript error.
+- **Union type for a choice**: `type Filter = "all" | "active" | "done"`. A typo like `"finished"` is an error.
+- **Generic for a literal state**: `useState<Filter>("all")`. Without the generic, `useState("all")` is typed as plain `string`.
+- **Derived values**: `visibleTodos`, `activeCount` and `doneCount` are calculated on every render from `todos` and `filter`. They are not stored in state, so they can't get out of sync.
+- **Exhaustive `switch`**: `matchesFilter(todo, filter)` has a `case` for every `Filter`. If you add a new filter and forget a case, TypeScript reports `Function lacks ending return statement`.
+- **Label table**: `Record<Filter, string>` forces a label for every filter. A new filter without a label is an error.
+- **Two empty states**: "Nothing to do" when the list itself is empty, and "No active todos" when the chosen view is empty. Render the footer only with `todos.length > 0 &&`, a real boolean on the left.
+- **Callback with a union**: `onChange: (filter: Filter) => void`. A handler typed `(f: number) => void` is an error, and `setFilter` fits directly.
 
 ## Project layout
 
