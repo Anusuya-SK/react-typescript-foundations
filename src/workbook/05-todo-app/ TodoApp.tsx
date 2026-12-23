@@ -68,6 +68,14 @@ function TodoApp() {
     setTodos((prev) => prev.filter((t) => t.id !== id));
   };
 
+  // Change the title of ONE todo (same map idea as toggle)
+  const editTodo = (id: number, title: string) => {
+    setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, title } : t)));
+  };
+
+  // Remove ALL finished todos: keep only the ones that are not done
+  const clearDone = () => setTodos((prev) => prev.filter((t) => !t.done));
+
   // Derived values: worked out on every render, never stored in state
   const visibleTodos = todos.filter((t) => matchFilter(t, filter));
   const activeCount = todos.filter((t) => !t.done).length;
@@ -89,6 +97,7 @@ function TodoApp() {
               todo={todo}
               onToggle={toggleTodo}
               onDelete={deleteTodo}
+              onEdit={editTodo}
             />
           ))}
         </ul>
@@ -99,6 +108,9 @@ function TodoApp() {
             {activeCount} left, {doneCount} done
           </p>
           <FilterBar current={filter} onChange={setFilter} />
+          {doneCount > 0 && (
+            <button onClick={clearDone}>Clear completed ({doneCount})</button>
+          )}
         </div>
       )}
     </div>
@@ -123,8 +135,13 @@ export default TodoApp;
 // todos. If a view is empty you see "No active todos" or "No done todos".
 // A todo you add is active, so it does not appear while Done is chosen.
 // Tick a checkbox: the title is crossed out. Untick: back to normal.
+// Edit turns the row into an input with Save and Cancel. Enter saves, Escape
+// cancels, an empty title keeps the old one.
+// "Clear completed (2)" appears when something is ticked and removes all ticked
+// todos at once (whatever filter is chosen).
 // Delete removes only that row. Delete all of them and you see "Nothing to do".
 // Type "Buy milk" and press Add or Enter: a new row appears at the bottom,
 // the box clears and the cursor goes back into it.
 // Empty or spaces-only titles are ignored. "  Hi  " is saved as "Hi".
 // A refresh brings back the 3 starting todos, ticks and deletes are lost
+// (saving comes in step 6).
