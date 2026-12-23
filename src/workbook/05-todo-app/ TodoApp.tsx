@@ -10,7 +10,8 @@
 import { useState } from "react";
 import TodoItem from "./TodoItem.tsx";
 import TodoForm from "./TodoForm.tsx";
-import type { Todo } from "./types";
+import type { Filter, Todo } from "./types";
+import FilterBar from "./FilterBar.tsx";
 
 // =====================================================================
 // 1. Starting data, typed
@@ -22,11 +23,29 @@ const INITIAL_TODOS: Todo[] = [
 ];
 
 // =====================================================================
-// 2. The page
+// 2. Does a todo belong in the chosen view?
+// =====================================================================
+// A switch over every member of the union. If you add a new Filter and forget
+// a case, TypeScript reports: Function lacks ending return statement.
+const matchFilter = (todo: Todo, filter: Filter): boolean => {
+  switch (filter) {
+    case "all":
+      return true;
+    case "active":
+      return !todo.done;
+    case "done":
+      return todo.done;
+  }
+};
+
+// =====================================================================
+// 3. The page
 // =====================================================================
 function TodoApp() {
   // Inferred as Todo[]. The list lives here, in the parent.
   const [todos, setTodos] = useState(INITIAL_TODOS);
+  // The generic is needed: useState("all") alone would be typed as plain string
+  const [filter, setFilter] = useState<Filter>("all");
 
   // Make a NEW array: the old items plus the new one. Never push into state.
   // The next id is computed from the latest list.
@@ -49,15 +68,22 @@ function TodoApp() {
     setTodos((prev) => prev.filter((t) => t.id !== id));
   };
 
+  // Derived values: worked out on every render, never stored in state
+  const visibleTodos = todos.filter((t) => matchFilter(t, filter));
+  const activeCount = todos.filter((t) => !t.done).length;
+  const doneCount = todos.length - activeCount;
+
   return (
     <div>
       <h2>Part 5: Todo app</h2>
       <TodoForm onAdd={addTodo} />
       {todos.length === 0 ? (
         <p>Nothing todo</p>
+      ) : visibleTodos.length === 0 ? (
+        <p>No {filter} todos</p>
       ) : (
         <ul style={{ listStyle: "none" }}>
-          {todos.map((todo) => (
+          {visibleTodos.map((todo) => (
             <TodoItem
               key={todo.id}
               todo={todo}
@@ -66,6 +92,14 @@ function TodoApp() {
             />
           ))}
         </ul>
+      )}
+      {todos.length > 0 && (
+        <div>
+          <p>
+            {activeCount} left, {doneCount} done
+          </p>
+          <FilterBar current={filter} onChange={setFilter} />
+        </div>
       )}
     </div>
   );
@@ -82,6 +116,12 @@ export default TodoApp;
 //   (ticked)   ~~Learn state~~         [Delete]
 //   (unticked) Build a todo app        [Delete]
 // (~~ means the title is crossed out. Each row starts with a checkbox.)
+//   1 left, 2 done
+//   [All] [Active] [Done]     <- the chosen one is greyed out
+// Active shows only unticked todos, Done only ticked ones. Ticking a todo
+// while Active is chosen makes it leave the list. The counts always cover ALL
+// todos. If a view is empty you see "No active todos" or "No done todos".
+// A todo you add is active, so it does not appear while Done is chosen.
 // Tick a checkbox: the title is crossed out. Untick: back to normal.
 // Delete removes only that row. Delete all of them and you see "Nothing to do".
 // Type "Buy milk" and press Add or Enter: a new row appears at the bottom,

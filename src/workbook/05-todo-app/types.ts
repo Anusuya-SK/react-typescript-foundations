@@ -4,3 +4,6 @@ export interface Todo {
   title: string;
   done: boolean;
 }
+
+// Which todos to show. A union of exact strings, so a typo is an error.
+export type Filter = "all" | "active" | "done";
