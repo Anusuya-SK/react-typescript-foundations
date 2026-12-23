@@ -13,7 +13,7 @@ Building typed React components step by step: props, state, events, forms, effec
 
 ## Currently learning
 
-- Part 5: Mini project, typed Todo app (step 3 of 6 done: toggle and delete)
+- Part 5: Mini project, typed Todo app (step 5 of 6 done: edit and clear completed)
 
 ## Key points (quick revision)
 
@@ -112,6 +112,16 @@ Building typed React components step by step: props, state, events, forms, effec
 - **Label table**: `Record<Filter, string>` forces a label for every filter. A new filter without a label is an error.
 - **Two empty states**: "Nothing to do" when the list itself is empty, and "No active todos" when the chosen view is empty. Render the footer only with `todos.length > 0 &&`, a real boolean on the left.
 - **Callback with a union**: `onChange: (filter: Filter) => void`. A handler typed `(f: number) => void` is an error, and `setFilter` fits directly.
+
+- **State that belongs to one row**: `editing` and `draft` live in `TodoItem`, because only that row needs them. The parent hears about the change only when you save, through `onEdit: (id: number, title: string) => void`.
+- **Reset the draft when editing opens**: `useState(todo.title)` only gives the first value. Call `setDraft(todo.title)` in `startEdit`, so each edit starts from the saved title and doesn't show text left over from a cancelled edit.
+- **Keyboard events**: `KeyboardEvent<HTMLInputElement>`, and `e.key` is a string such as `"Enter"` or `"Escape"`. `e.key === 13` is an error because a string is never a number.
+- **Focus when edit mode opens**: `useEffect(() => { if (editing) { inputRef.current?.focus(); inputRef.current?.select(); } }, [editing])`. The `?.` is needed because the ref starts as `null`.
+- **Hooks come before an early return**: all `useState`, `useRef` and `useEffect` calls sit at the top of `TodoItem`, before `if (editing) return ...`. Hooks can't be called conditionally.
+- **Empty title**: trim it and keep the old title if nothing is left.
+- **Edit one item**: `prev.map((t) => (t.id === id ? { ...t, title } : t))` changes only `title`, so the done state stays.
+- **Clear completed**: `prev.filter((t) => !t.done)` removes every ticked todo at once. Show the button only when `doneCount > 0 &&`.
+- **Typo protection**: `t.completed` is an error because `Todo` has no such field.
 
 ## Project layout
 
