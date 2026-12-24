@@ -96,7 +96,7 @@ Typed React components step by step: props, state, events, forms, effects, and a
 <summary>Part 5: Mini project, typed Todo app</summary>
 
 <details>
-<summary>Step 1</summary>
+<summary>Step 1 - Types and a static list</summary>
 
 - **One shared type**: define `interface Todo { id: number; title: string; done: boolean }` once in `types.ts`, and import it everywhere. Change it in one place and every file is checked again.
 - **Type-only imports**: `import type { Todo } from "./types.ts"`. The template has `verbatimModuleSyntax` on, so a plain `import { Todo }` is an error (TS1484).
@@ -107,7 +107,7 @@ Typed React components step by step: props, state, events, forms, effects, and a
 </details>
 
 <details>
-<summary>Step 2</summary>
+<summary>Step 2 - Add a todo</summary>
 
 - **Props need their own type**: write `TodoItem({ todo }: TodoItemProps)` not `({ todo }: Todo)`. `Todo` only has `id`, `title` and `done`, so TypeScript reports `Property 'todo' does not exist on type 'Todo'`.
 - **Callback prop**: `TodoForm` takes `onAdd: (title: string) => void`. The form doesn't know about the list. It only reports the new title to its parent.
@@ -121,7 +121,7 @@ Typed React components step by step: props, state, events, forms, effects, and a
 </details>
 
 <details>
-<summary>Step 3</summary>
+<summary>Step 3 - Toggle and delete</summary>
 
 - **Toggle one item**: `setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)))`. `map` keeps the other items and copies only the matching one with the new `done` value.
 - **Delete one item**: `setTodos((prev) => prev.filter((t) => t.id !== id))` returns a new list without that id.
@@ -133,7 +133,7 @@ Typed React components step by step: props, state, events, forms, effects, and a
 </details>
 
 <details>
-<summary>Step 4</summary>
+<summary>Step 4 - Filter (all / active / done) and counts</summary>
 
 - **Value vs label**: keep the code value (`"active"`) separate from the display text (`"Active"`) in a `Record<Filter, string>`. Rewording a button(instead of `Active` reword `Still todo`) never touches the logic, and a new filter without a label is a TypeScript error.
 - **Union type for a choice**: `type Filter = "all" | "active" | "done"`. A typo like `"finished"` is an error.
@@ -147,7 +147,7 @@ Typed React components step by step: props, state, events, forms, effects, and a
 </details>
 
 <details>
-<summary>Step 5</summary>
+<summary>Step 5 - Edit a title and clear completed</summary>
 
 - **State that belongs to one row**: `editing` and `draft` live in `TodoItem`, because only that row needs them. The parent hears about the change only when you save, through `onEdit: (id: number, title: string) => void`.
 - **Reset the draft when editing opens**: `useState(todo.title)` only gives the first value. Call `setDraft(todo.title)` in `startEdit`, so each edit starts from the saved title and doesn't show text left over from a cancelled edit.
@@ -162,7 +162,7 @@ Typed React components step by step: props, state, events, forms, effects, and a
 </details>
 
 <details>
-<summary>Step 6</summary>
+<summary>Step 6 - Save to localStorage</summary>
 
 - **Saved data is untrusted**: `JSON.parse` returns `any`, so TypeScript would accept anything. Read it as `unknown`, then prove its shape with a type guard before calling it `Todo[]`.
 - **Type guard**: `function isTodo(value: unknown): value is Todo`. The return type `value is Todo` tells TypeScript that inside an `if (isTodo(x))`, `x` is a `Todo`. `isTodoArray` checks `Array.isArray(value) && value.every(isTodo)`.
