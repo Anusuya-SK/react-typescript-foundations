@@ -95,11 +95,19 @@ Typed React components step by step: props, state, events, forms, effects, and a
 <details>
 <summary>Part 5: Mini project, typed Todo app</summary>
 
+<details>
+<summary>Step 1</summary>
+
 - **One shared type**: define `interface Todo { id: number; title: string; done: boolean }` once in `types.ts`, and import it everywhere. Change it in one place and every file is checked again.
 - **Type-only imports**: `import type { Todo } from "./types.ts"`. The template has `verbatimModuleSyntax` on, so a plain `import { Todo }` is an error (TS1484).
 - **Row component props**: `TodoItem({ todo }: TodoItemProps)` takes one `Todo`. Later steps add callbacks for toggle and delete.
 - **Typed starting data**: `const INITIAL_TODOS: Todo[] = [...]`, then `useState(INITIAL_TODOS)` infers `Todo[]`. A missing or wrong field is an error right in the data.
 - **Empty state**: `todos.length === 0 ? <p>Nothing to do</p> : <ul>...</ul>`.
+
+</details>
+
+<details>
+<summary>Step 2</summary>
 
 - **Props need their own type**: write `TodoItem({ todo }: TodoItemProps)` not `({ todo }: Todo)`. `Todo` only has `id`, `title` and `done`, so TypeScript reports `Property 'todo' does not exist on type 'Todo'`.
 - **Callback prop**: `TodoForm` takes `onAdd: (title: string) => void`. The form doesn't know about the list. It only reports the new title to its parent.
@@ -110,12 +118,22 @@ Typed React components step by step: props, state, events, forms, effects, and a
 - **Form submit**: `SubmitEvent<HTMLFormElement>` with `e.preventDefault()`, so both the Add button and the Enter key work. After adding, `inputRef.current?.focus()` returns the cursor to the box.
 - **Callbacks with an id**: `TodoItemProps` gets `onToggle: (id: number) => void` and `onDelete: (id: number) => void`. The row only reports which todo was clicked. The parent owns the list and changes it.
 
+</details>
+
+<details>
+<summary>Step 3</summary>
+
 - **Toggle one item**: `setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)))`. `map` keeps the other items and copies only the matching one with the new `done` value.
 - **Delete one item**: `setTodos((prev) => prev.filter((t) => t.id !== id))` returns a new list without that id.
 - **`readonly` property**: `readonly id: number` stops `t.id = 5` with `Cannot assign to 'id' because it is a read-only property`. Copying with `{ ...t, done: !t.done }` is still allowed. `readonly` is checked only by TypeScript, not at runtime.
 - **Checkbox**: `<input type="checkbox" checked={todo.done} onChange={() => onToggle(todo.id)} />`. The `checked` prop needs a boolean, so `checked="yes"` is an error.
 - **Done style**: `style={{ textDecoration: todo.done ? "line-through" : "none" }}`. The style comes from the data, not from changing the DOM.
 - **Accessible button**: `aria-label={`Delete ${todo.title}`}` gives each Delete button its own name.
+
+</details>
+
+<details>
+<summary>Step 4</summary>
 
 - **Value vs label**: keep the code value (`"active"`) separate from the display text (`"Active"`) in a `Record<Filter, string>`. Rewording a button(instead of `Active` reword `Still todo`) never touches the logic, and a new filter without a label is a TypeScript error.
 - **Union type for a choice**: `type Filter = "all" | "active" | "done"`. A typo like `"finished"` is an error.
@@ -125,6 +143,11 @@ Typed React components step by step: props, state, events, forms, effects, and a
 - **Label table**: `Record<Filter, string>` forces a label for every filter. A new filter without a label is an error.
 - **Two empty states**: "Nothing to do" when the list itself is empty, and "No active todos" when the chosen view is empty. Render the footer only with `todos.length > 0 &&`, a real boolean on the left.
 - **Callback with a union**: `onChange: (filter: Filter) => void`. A handler typed `(f: number) => void` is an error, and `setFilter` fits directly.
+
+</details>
+
+<details>
+<summary>Step 5</summary>
 
 - **State that belongs to one row**: `editing` and `draft` live in `TodoItem`, because only that row needs them. The parent hears about the change only when you save, through `onEdit: (id: number, title: string) => void`.
 - **Reset the draft when editing opens**: `useState(todo.title)` only gives the first value. Call `setDraft(todo.title)` in `startEdit`, so each edit starts from the saved title and doesn't show text left over from a cancelled edit.
@@ -136,6 +159,11 @@ Typed React components step by step: props, state, events, forms, effects, and a
 - **Clear completed**: `prev.filter((t) => !t.done)` removes every ticked todo at once. Show the button only when `doneCount > 0 &&`.
 - **Typo protection**: `t.completed` is an error because `Todo` has no such field.
 
+</details>
+
+<details>
+<summary>Step 6</summary>
+
 - **Saved data is untrusted**: `JSON.parse` returns `any`, so TypeScript would accept anything. Read it as `unknown`, then prove its shape with a type guard before calling it `Todo[]`.
 - **Type guard**: `function isTodo(value: unknown): value is Todo`. The return type `value is Todo` tells TypeScript that inside an `if (isTodo(x))`, `x` is a `Todo`. `isTodoArray` checks `Array.isArray(value) && value.every(isTodo)`.
 - **`Record<string, unknown>`**: an object where any text name can be a key and every value is `unknown`. Use it to read fields from an object whose shape isn't known yet, then check each field with `typeof`. With a union of words as the key type (`Record<Filter, string>`), only those names are allowed.
@@ -146,6 +174,8 @@ Typed React components step by step: props, state, events, forms, effects, and a
 - **Fallback**: if nothing is saved, the data is broken, or storage is blocked, use the starting todos. The code wraps `getItem`, `JSON.parse` and `setItem` in `try/catch`, so the app still works when saving isn't possible.
 - **Empty list is valid data**: `[]` is saved and loaded as an empty list. Only a missing or broken value falls back to the starting todos.
 - **Look at saved data**: DevTools, then Application, then Local storage, key `workbook-todos`.
+
+</details>
 
 </details>
 
