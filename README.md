@@ -21,7 +21,8 @@ Typed React components step by step: props, state, events, forms, effects, and a
 - **Tuple**: an array with a fixed length and a type for each position, such as `type Point = [number, number]`. `useState` returns a tuple, `[value, setter]`.
 - **When `type` is needed**: aliases, computed types, tuples and choices of values all use `type`. An `interface` can't describe them.
 
-### Setup
+<details>
+<summary>Setup</summary>
 
 - **Vite `react-ts` template**: `npm create vite@latest <name> -- --template react-ts`, then `npm install` and `npm run dev`.
 - **`npm run dev` vs `npx tsc -b`**: the dev server runs your code without type-checking, `npx tsc -b` reports the type errors. `npm run build` runs `tsc -b` first.
@@ -29,7 +30,10 @@ Typed React components step by step: props, state, events, forms, effects, and a
 - **One dev server per project**: if Vite says "Found another Vite dev process", the first one is still running. Stop it with `Ctrl+C` in its terminal, or open the address it already printed.
 - **One page for all chapters**: `src/workbook/chapters.ts` lists every chapter, and `App.tsx` shows one tab each. `(typeof CHAPTERS)[number]["id"]` builds the id union, `as const satisfies readonly Chapter[]` checks each entry's shape, and a saved tab is validated with a type guard.
 
-### Part 1: Props
+</details>
+
+<details>
+<summary> Part 1: Props</summary>
 
 - **Typing props**: describe the props object with an `interface`, then write `({ name }: GreetingProps)`. Not `({ name: GreetingProps })`, which renames the variable.
 - **Plain React vs TypeScript**: remove the types (`: GreetingProps`, `interface ...`) and what is left is the React code.
@@ -38,7 +42,10 @@ Typed React components step by step: props, state, events, forms, effects, and a
 - **Callback props**: `onClick: () => void`, `onSelect: (id: number) => void`. The parent's function must accept the same parameter type.
 - **`children`**: type it as `ReactNode`, because it covers text, numbers, JSX, arrays, null and undef or use `PropsWithChildren<{ ... }>` (which makes it optional).
 
-### Part 2: State, Refs and Events
+</details>
+
+<details>
+<summary> Part 2: State, Refs and Events</summary>
 
 - **`useState` inference**: `useState(0)` is a `number` and `useState("")` is a `string`, so you write nothing extra.
 - **`useState<T>`**: say the type when the first value is too narrow: `useState<string | null>(null)`, `useState<Todo[]>([])`, `useState<Status>("idle")`.
@@ -48,7 +55,10 @@ Typed React components step by step: props, state, events, forms, effects, and a
 - **Setter as a callback prop**: a state setter fits `(text: string) => void`, so `onSearch={setLastSearch}` works.
 - **Object state**: `(p) => ({ ...p, ...changes })` with `changes: Partial<Profile>` updates some fields.
 
-### Part 3: Lists, Forms and Conditional rendering
+</details>
+
+<details>
+<summary> Part 3: Lists, Forms and Conditional rendering</summary>
 
 - **List with keys**: `items.map((i) => <Row key={i.id} item={i} />)`. The key must be a stable `string | number`, such as an id. Don't use the array index if rows can be added, removed or reordered.
 - **Typed list data**: `interface Fruit { id: number; name: string; inStock: boolean }`, then `useState(INITIAL_FRUITS)` infers `Fruit[]`. A row component takes the item plus callbacks: `onToggle: (id: number) => void`.
@@ -61,7 +71,10 @@ Typed React components step by step: props, state, events, forms, effects, and a
 - **Errors map**: `Partial<Record<keyof T, string>>` is an object with an optional message for each field of `T`. It stays in sync when fields are added.
 - **Form submit**: `SubmitEvent<HTMLFormElement>` with `e.preventDefault()`. Validate first, and reset the form only when there are no errors.
 
-### Part 4: Effects and fetch
+</details>
+
+<details>
+<summary>Part 4: Effects and fetch</summary>
 
 - **`useEffect`**: runs code after the component is drawn, for things outside React such as timers, subscriptions and network requests. The effect function can't be `async`, so write an async function inside it and call it.
 - **Dependency list**: `[]` runs once after the first draw, `[id]` runs again whenever `id` changes, and no list runs after every draw. List everything the effect uses.
@@ -77,7 +90,10 @@ Typed React components step by step: props, state, events, forms, effects, and a
 - **Generic arrow function in `.tsx`**: put `<T>` before the parentheses, as in `const useFetch = <T,>(url: string): FetchState<T> => {}`. The trailing comma (or `<T extends unknown>`) stops `.tsx` from reading it as a JSX tag. With `function useFetch<T>(...)` no trick is needed.
 - **Refetch on change**: putting `url` in the dependency list makes the effect run again when the id changes. Storing which `url` a result belongs to avoids showing old data while the new request loads.
 
-### Part 5: Mini project, typed Todo app
+</details>
+
+<details>
+<summary>Part 5: Mini project, typed Todo app</summary>
 
 - **One shared type**: define `interface Todo { id: number; title: string; done: boolean }` once in `types.ts`, and import it everywhere. Change it in one place and every file is checked again.
 - **Type-only imports**: `import type { Todo } from "./types.ts"`. The template has `verbatimModuleSyntax` on, so a plain `import { Todo }` is an error (TS1484).
@@ -130,6 +146,8 @@ Typed React components step by step: props, state, events, forms, effects, and a
 - **Fallback**: if nothing is saved, the data is broken, or storage is blocked, use the starting todos. The code wraps `getItem`, `JSON.parse` and `setItem` in `try/catch`, so the app still works when saving isn't possible.
 - **Empty list is valid data**: `[]` is saved and loaded as an empty list. Only a missing or broken value falls back to the starting todos.
 - **Look at saved data**: DevTools, then Application, then Local storage, key `workbook-todos`.
+
+</details>
 
 ## Project layout
 
