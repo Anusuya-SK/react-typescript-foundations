@@ -7,11 +7,12 @@
 //   Step 5: edit a title and clear completed
 //   Step 6: save to localStorage
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TodoItem from "./TodoItem.tsx";
 import TodoForm from "./TodoForm.tsx";
 import type { Filter, Todo } from "./types";
 import FilterBar from "./FilterBar.tsx";
+import { loadTodos, saveTodos } from "./storage.ts";
 
 // =====================================================================
 // 1. Starting data, typed
@@ -43,7 +44,15 @@ const matchFilter = (todo: Todo, filter: Filter): boolean => {
 // =====================================================================
 function TodoApp() {
   // Inferred as Todo[]. The list lives here, in the parent.
-  const [todos, setTodos] = useState(INITIAL_TODOS);
+  // Passing a function means it runs only on the first render: the saved list
+  // is read once, not on every render. First visit: the starting todos.
+  const [todos, setTodos] = useState(() => loadTodos(INITIAL_TODOS));
+
+  // Save after every change to the list
+  useEffect(() => {
+    saveTodos(todos);
+  }, [todos]);
+
   // The generic is needed: useState("all") alone would be typed as plain string
   const [filter, setFilter] = useState<Filter>("all");
 
