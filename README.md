@@ -1,16 +1,16 @@
 # react-typescript-foundations
 
-Building typed React components step by step: props, state, events, forms, effects, and a small Todo app.
+Typed React components step by step: props, state, events, forms, effects, and a small Todo app.
 
-## Covered so far
+## Chapters
 
-- Project setup with Vite (`react-ts` template) and @types/react
-- Running the dev server and type-checking with `tsc -b`
-- Part 1 (Props): typed props, optional and default props, union props, callback props, children
-- Part 2 (State, Refs and Events): `useState<T>`, `useRef`, `ChangeEvent`, `FormEvent`, `MouseEvent`, handler props
-- Part 3 (Lists, Forms and Conditionals): lists and `key`, controlled forms with typed state, conditional rendering
-- Part 4 (Effects and Fetch): `useEffect` with `fetch`, loading/error/data states, cleanup with `AbortController`, a generic `useFetch<T>` hook
-- Part 5: Mini project, typed Todo app (props, state, events, lists, forms, effects, localStorage).
+| Part | Topic                         | What it covers                                                                                                    |
+| ---- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 1    | Props                         | typed props, optional and default props, union props, callback props, children                                    |
+| 2    | State, refs and events        | `useState<T>`, `useRef`, `ChangeEvent`, `FormEvent`, `MouseEvent`, handler props                                  |
+| 3    | Lists, forms and conditionals | lists and `key`, controlled forms with typed state, conditional rendering                                         |
+| 4    | Effects and fetch             | `useEffect` with `fetch`, loading/error/data states, cleanup with `AbortController`, a generic `useFetch<T>` hook |
+| 5    | Mini project                  | typed Todo app (props, state, events, lists, forms, effects, localStorage).                                       |
 
 ## Key points (quick revision)
 
