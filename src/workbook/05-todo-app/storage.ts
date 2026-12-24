@@ -12,6 +12,8 @@ const KEY = "workbook-todos";
 // Is this one value a Todo? Check the fields one by one.
 const isTodo = (value: unknown): value is Todo => {
   if (typeof value !== "object" || value === null) return false;
+  // An object where any `text name` can be a key and every value is `unknown`
+  // Keys like id, title and done are all text, so they fit string. In JavaScript, an object's property names are always text.
   const v = value as Record<string, unknown>;
   return (
     typeof v.id === "number" &&

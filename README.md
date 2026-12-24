@@ -10,10 +10,7 @@ Building typed React components step by step: props, state, events, forms, effec
 - Part 2 (State, Refs and Events): `useState<T>`, `useRef`, `ChangeEvent`, `FormEvent`, `MouseEvent`, handler props
 - Part 3 (Lists, Forms and Conditionals): lists and `key`, controlled forms with typed state, conditional rendering
 - Part 4 (Effects and Fetch): `useEffect` with `fetch`, loading/error/data states, cleanup with `AbortController`, a generic `useFetch<T>` hook
-
-## Currently learning
-
-- Part 5: Mini project, typed Todo app (step 5 of 6 done: edit and clear completed)
+- Part 5: Mini project, typed Todo app (props, state, events, lists, forms, effects, localStorage).
 
 ## Key points (quick revision)
 
@@ -123,17 +120,45 @@ Building typed React components step by step: props, state, events, forms, effec
 - **Clear completed**: `prev.filter((t) => !t.done)` removes every ticked todo at once. Show the button only when `doneCount > 0 &&`.
 - **Typo protection**: `t.completed` is an error because `Todo` has no such field.
 
+- **Saved data is untrusted**: `JSON.parse` returns `any`, so TypeScript would accept anything. Read it as `unknown`, then prove its shape with a type guard before calling it `Todo[]`.
+- **Type guard**: `function isTodo(value: unknown): value is Todo`. The return type `value is Todo` tells TypeScript that inside an `if (isTodo(x))`, `x` is a `Todo`. `isTodoArray` checks `Array.isArray(value) && value.every(isTodo)`.
+- **`Record<string, unknown>`**: an object where any text name can be a key and every value is `unknown`. Use it to read fields from an object whose shape isn't known yet, then check each field with `typeof`. With a union of words as the key type (`Record<Filter, string>`), only those names are allowed.
+- **`as` can be refused**: casting a `string` to `Record<string, unknown>` gives `TS2352`, because the types are too different. Check that the parameter is `unknown` and that the check above it leaves an object.
+- **The `JSON.parse` trap**: `const todos: Todo[] = JSON.parse(text)` compiles with no error even when the data is wrong. A type annotation on `any` checks nothing.
+- **Lazy initial state**: `useState(() => loadTodos(INITIAL_TODOS))`. A function runs only on the first render, so `localStorage` is read once and not on every render.
+- **Save on change**: `useEffect(() => { saveTodos(todos); }, [todos]);` runs after the list changes.
+- **Fallback**: if nothing is saved, the data is broken, or storage is blocked, use the starting todos. The code wraps `getItem`, `JSON.parse` and `setItem` in `try/catch`, so the app still works when saving isn't possible.
+- **Empty list is valid data**: `[]` is saved and loaded as an empty list. Only a missing or broken value falls back to the starting todos.
+- **Look at saved data**: DevTools, then Application, then Local storage, key `workbook-todos`.
+
 ## Project layout
 
 ```
-src/
-  main.tsx
-  App.tsx
-  workbook/01-props/            <- Part 1
-  workbook/02-state-events/     <- Part 2
-  workbook/03-lists-forms/      <- Part 3
-  workbook/04-effects-fetch/    <- Part 4
-  workbook/05-todo-app/         <- Part 5 (mini project)
+react-typescript-foundations/
+├── src/
+│   ├── main.tsx                      app entry (from the Vite template)
+│   ├── App.tsx                       tabbed page: one tab per chapter
+│   ├── index.css                     template styles
+│   └── workbook/
+│       ├── chapters.ts               the list of chapters (one line per tab)
+│       ├── 01-props/
+│       │   └── Props.tsx             typing props, children, callbacks
+│       ├── 02-state-events/
+│       │   └── StateEvents.tsx       useState<T>, useRef, event types
+│       ├── 03-lists-forms/
+│       │   └── ListsForms.tsx        lists and keys, controlled forms, conditionals
+│       ├── 04-effects-fetch/
+│       │   └── EffectsFetch.tsx      useEffect, cleanup, typed useFetch<T>
+│       └── 05-todo-app/              mini project: typed Todo app
+│           ├── types.ts              Todo and Filter types
+│           ├── TodoApp.tsx           the page and the state
+│           ├── TodoForm.tsx          the input and Add button
+│           ├── TodoItem.tsx          one row (toggle, edit, delete)
+│           ├── FilterBar.tsx         the All / Active / Done buttons
+│           └── storage.ts            load and save the list in localStorage
+├── package.json
+├── tsconfig.json
+└── README.md
 ```
 
 ## Run
